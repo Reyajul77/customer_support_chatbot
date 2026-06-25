@@ -10,9 +10,9 @@ from typing import Optional
 import streamlit as st
 from dotenv import load_dotenv
 
+import chatbot.knowledge_base as knowledge_base
 from chatbot.categorizer import categorize_query
 from chatbot.gemini_service import GeminiService
-from chatbot.knowledge_base import COMPANY_NAME, POLICIES
 from chatbot.sentiment import detect_sentiment
 
 load_dotenv()
@@ -32,7 +32,10 @@ def init_session_state() -> None:
 
 def get_gemini_service() -> GeminiService:
     """Create or reuse the Gemini service instance."""
-    if st.session_state.gemini_service is None:
+    service = st.session_state.gemini_service
+    if service is None:
+        st.session_state.gemini_service = GeminiService()
+    elif getattr(service, "company_name", None) != knowledge_base.COMPANY_NAME:
         st.session_state.gemini_service = GeminiService()
     return st.session_state.gemini_service
 
@@ -45,7 +48,7 @@ def format_timestamp(dt: datetime) -> str:
 def build_export_content() -> str:
     """Build plain-text export of the full conversation."""
     lines = [
-        f"{COMPANY_NAME} - Customer Support Chat Export",
+        f"{knowledge_base.COMPANY_NAME} - Customer Support Chat Export",
         f"Exported: {format_timestamp(datetime.now())}",
         "=" * 50,
         "",
@@ -85,14 +88,14 @@ def export_conversation() -> Optional[str]:
 def render_sidebar() -> None:
     """Render company info and action buttons in the sidebar."""
     with st.sidebar:
-        st.title("About ABC Store")
-        st.markdown(f"**Company:** {COMPANY_NAME}")
+        st.title(f"About {knowledge_base.COMPANY_NAME}")
+        st.markdown(f"**Company:** {knowledge_base.COMPANY_NAME}")
         st.markdown("**Policies:**")
-        st.markdown(f"- {POLICIES['refunds']}")
-        st.markdown(f"- {POLICIES['delivery']}")
-        st.markdown(f"- {POLICIES['order_tracking']}")
-        st.markdown(f"- **Email:** {POLICIES['support_email']}")
-        st.markdown(f"- **Phone:** {POLICIES['support_phone']}")
+        st.markdown(f"- {knowledge_base.POLICIES['refunds']}")
+        st.markdown(f"- {knowledge_base.POLICIES['delivery']}")
+        st.markdown(f"- {knowledge_base.POLICIES['order_tracking']}")
+        st.markdown(f"- **Email:** {knowledge_base.POLICIES['support_email']}")
+        st.markdown(f"- **Phone:** {knowledge_base.POLICIES['support_phone']}")
 
         st.divider()
 
@@ -189,7 +192,7 @@ def handle_user_input(user_input: str) -> None:
 def main() -> None:
     """Main Streamlit application entry point."""
     st.set_page_config(
-        page_title=f"{COMPANY_NAME} Support",
+        page_title=f"{knowledge_base.COMPANY_NAME} Support",
         page_icon="💬",
         layout="wide",
     )
@@ -197,7 +200,7 @@ def main() -> None:
     init_session_state()
     render_sidebar()
 
-    st.title(f"💬 {COMPANY_NAME} Customer Support")
+    st.title(f"💬 {knowledge_base.COMPANY_NAME} Customer Support")
     st.caption(
         "Ask about orders, refunds, delivery, payments, or your account. "
         "Powered by Google Gemini."

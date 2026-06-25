@@ -11,7 +11,7 @@ import google.generativeai as genai
 from dotenv import load_dotenv
 from google.api_core import exceptions as google_exceptions
 
-from chatbot.knowledge_base import get_system_prompt
+import chatbot.knowledge_base as knowledge_base
 
 load_dotenv()
 
@@ -33,6 +33,7 @@ def _models_to_try() -> List[str]:
 def _friendly_api_error(exc: Exception) -> str:
     """Convert raw API errors into short, actionable messages for the UI."""
     message = str(exc)
+    support_email = knowledge_base.POLICIES["support_email"]
 
     if "limit: 0" in message or "RESOURCE_EXHAUSTED" in message:
         return (
@@ -77,8 +78,13 @@ class GeminiService:
             )
 
         genai.configure(api_key=api_key)
-        self.system_instruction = get_system_prompt()
+        self.refresh_system_instruction()
         self.active_model = _models_to_try()[0]
+
+    def refresh_system_instruction(self) -> None:
+        """Reload the prompt so branding changes apply immediately."""
+        self.system_instruction = knowledge_base.get_system_prompt()
+        self.company_name = knowledge_base.COMPANY_NAME
 
     def _generate_with_model(
         self,
@@ -95,7 +101,7 @@ class GeminiService:
         if not response.text:
             return (
                 "I'm sorry, I couldn't generate a response right now. "
-                "Please try again or contact support@abcstore.com."
+                f"Please try again or contact {knowledge_base.POLICIES['support_email']}."
             )
 
         return response.text.strip()
@@ -124,7 +130,7 @@ class GeminiService:
             "",
             f"Customer: {user_message}",
             "",
-            "Respond as the ABC Store support assistant. "
+            f"Respond as the {knowledge_base.COMPANY_NAME} support assistant. "
             "Address the customer's latest message using company policies.",
         ])
 
@@ -139,6 +145,7 @@ class GeminiService:
         """
         Generate an assistant reply, trying fallback models if quota is unavailable.
         """
+        self.refresh_system_instruction()
         prompt = self._build_prompt(user_message, category, history)
         last_error = None
 

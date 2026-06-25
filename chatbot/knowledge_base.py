@@ -3,14 +3,14 @@ Company knowledge base and system prompt builder for the support chatbot.
 Predefined policies are injected into the Gemini system prompt so responses stay on-brand.
 """
 
-COMPANY_NAME = "ABC Store"
+COMPANY_NAME = "LG Store"
 
 # Core company policies the chatbot must prioritize when answering
 POLICIES = {
     "refunds": "Refunds are available within 7 days of delivery.",
     "delivery": "Delivery takes 3-5 business days.",
     "order_tracking": "Order tracking requires a valid Order ID.",
-    "support_email": "support@abcstore.com",
+    "support_email": "support@lgstore.com",
     "support_phone": "+91-9999999999",
 }
 
@@ -26,7 +26,7 @@ def get_company_info() -> dict:
 def get_system_prompt() -> str:
     """
     Build the system prompt that guides Gemini's behavior.
-    Includes company policies so the model answers consistently with ABC Store rules.
+    Includes company policies so the model answers consistently with the configured company.
     """
     return f"""You are a friendly and professional customer support assistant for {COMPANY_NAME}.
 
